@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sin filtro</title>
+<meta name="claude:search" content="Juego para móvil de verdad, reto y yo nunca pensado para dos parejas adultas. Se escriben los cuatro nombres, se elige el nivel (suave, picante o muy picante) y la app reparte turnos y preguntas, sin repetir. Parecido a una baraja de cartas para beber y charlar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;700;800&display=swap">
+<style>
+:root{--bg:#FFF3EE;--ink:#2B1233;--mut:#7A5F82;--card:#fff;--line:#EAD3DA;--v:#D6246E;--r:#B85C00;--n:#6C3FD1;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#190D20;--ink:#FBEAF1;--mut:#B79CC0;--card:#2A1735;--line:#432556;--v:#FF4D8D;--r:#FFA53D;--n:#A98BFF;--on:#1A0B22}}
+:root[data-theme="dark"]{--bg:#190D20;--ink:#FBEAF1;--mut:#B79CC0;--card:#2A1735;--line:#432556;--v:#FF4D8D;--r:#FFA53D;--n:#A98BFF;--on:#1A0B22}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 1rem/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:30rem;margin:0 auto;padding:1.25rem 1.1rem 2rem}
+h1{font-size:clamp(2.4rem,11vw,3.4rem);line-height:1;margin:.5rem 0 .6rem;font-weight:800;letter-spacing:-.03em}
+.sub{color:var(--mut);margin:0 0 1.5rem}
+fieldset{border:1px solid var(--line);border-radius:1rem;padding:.8rem 1rem 1rem;margin:0 0 1rem;background:var(--card)}
+legend{padding:0 .4rem;font-weight:700}
+input{width:100%;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--line);padding:.55rem .1rem;margin-top:.5rem;border-radius:0}
+input:focus{outline:none;border-color:var(--v)}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.2rem}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:2rem;padding:.4rem .9rem;font-size:.92rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{width:100%;border:0;border-radius:1rem;padding:1rem;font-weight:800;font-size:1.1rem;background:var(--v);color:var(--on)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.who{background:var(--ink);color:var(--bg);border-radius:1.4rem;padding:1rem 1.2rem 1.1rem;margin-bottom:1rem;text-align:center}
+.who span{display:block;font-size:1rem;opacity:.75}
+.who strong{display:block;font-size:clamp(2rem,10vw,3rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.link{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:.9rem;padding:.3rem}
+.card{border-radius:1.6rem;padding:1.5rem 1.4rem;min-height:19rem;display:flex;flex-direction:column;justify-content:space-between;background:var(--card);border:1.5px dashed var(--line);margin-bottom:1rem}
+.card.on{border:0;background:var(--tc);color:var(--on);animation:flip .28s ease-out}
+.card .kind{font-weight:700;font-size:.95rem;opacity:.85}
+.card .txt{font-size:clamp(1.45rem,6.2vw,2rem);line-height:1.18;font-weight:800;letter-spacing:-.015em;margin:1rem 0}
+.card .hint{font-size:.9rem;opacity:.85;margin:0}
+.card.idle{align-items:center;justify-content:center;text-align:center;color:var(--mut)}
+@keyframes flip{from{transform:rotateX(60deg);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card.on{animation:none}}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.8rem}
+.pick{border:0;border-radius:1rem;padding:1rem .4rem;font-weight:800;color:var(--on)}
+.pick[data-t="vn"]{background:linear-gradient(120deg,var(--v),var(--n))}.pick[data-t="r"]{background:var(--r)}.pick[data-t="n"]{background:var(--n)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.sec{border:1.5px solid var(--ink);background:transparent;border-radius:1rem;padding:.8rem;font-weight:700}
+.sec:disabled{opacity:.4;cursor:default}
+.note{color:var(--mut);font-size:.85rem;text-align:center;margin-top:1.2rem}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var LV=["Suave","Picante","Muy picante"];
+var D={
+v:[[
+"¿Cuál ha sido tu peor cita? Cuéntala con todos los detalles.",
+"¿Cuál es tu mayor red flag a la hora de ligar?",
+"¿Qué es lo más loco que has hecho por amor o por un crush?",
+"¿Qué canción te pone automáticamente en modo seductor?",
+"¿Quién de los cuatro crees que liga más? Y quién menos.",
+"¿Cuál fue tu primera impresión de cada uno de nosotros?",
+"¿Qué es lo que más te gusta físicamente de {p}?",
+"¿Quién sería el primero en liarse con un desconocido en una fiesta?",
+"¿Con qué famoso o famosa te liarías sin pensarlo dos veces?",
+"¿Cuál es la peor excusa que has puesto para no quedar con alguien?",
+"¿Qué es lo más vergonzoso que has hecho delante de alguien que te gustaba?",
+"¿Qué cualidad de {p} te enamoró primero?","¿Cuál es tu mayor miedo en una relación?","¿Qué es lo más cursi que has hecho por alguien?","¿Qué parte de tu físico te gusta más y cuál menos?","¿Cuál es el mejor piropo que te han dicho nunca?","¿Qué es lo primero en lo que te fijas de una persona?","¿Qué te enamora más: la cabeza, el humor o el físico?","¿Cuál es el mensaje más vergonzoso que tienes guardado en el móvil?","¿Qué cualidad no negociable buscas en una pareja?","¿Cuál fue tu primer crush y qué hiciste al respecto?","¿Qué haces para impresionar a alguien en una primera cita?","¿Cuál es tu plan de cita perfecto?","¿Qué es lo que más te cuesta perdonar en una pareja?","¿Qué mentira piadosa dices más a menudo?","¿Qué detalle de {p} te hace sentir más querido?","¿Con quién de aquí harías un viaje de un mes y con quién no?","¿Cuál es tu mayor inseguridad al ligar?","¿Qué es lo más romántico que alguien ha hecho por ti?","¿Qué cosa de tu pasado amoroso preferirías borrar?","¿Qué manía de {p} te hace gracia y cuál te desespera?","¿Quién de los cuatro es el más celoso?","¿Qué canción te recuerda a un ex?","¿Qué fue lo primero que pensaste de {p} al verle?","¿Qué te da más corte: pedir perdón o decir “te quiero”?","¿Has tenido alguna vez un amor platónico? ¿Quién era?","¿Qué tipo de persona te atrae y nunca te ha convenido?","Si tuvieras que gastarte mil euros en una cita, ¿cómo sería?"],[
+"¿Cuál ha sido tu mejor beso y dónde fue?",
+"¿Cuál es la zona de tu cuerpo donde más te gusta que te besen?",
+"¿Cuál es el sitio más raro donde has dado un beso apasionado?",
+"¿Qué es lo que más te pone de {p}?",
+"¿Te han pillado alguna vez en un momento íntimo? Cuenta.",
+"¿Qué prefieres: sexting o una llamada subida de tono?",
+"¿Cuál ha sido el mensaje más atrevido que has enviado?",
+"Del 1 al 10, ¿cómo besas? Ahora {p} te pone nota.",
+"¿Te gusta más llevar la iniciativa o que te la lleven?",
+"¿Has tenido un pensamiento picante con alguien de tu círculo de amigos? No hace falta decir quién.",
+"¿Cuál es el lugar de la casa donde nunca has hecho nada y te gustaría?",
+"¿Cuál fue tu primera cita con {p} y qué pensabas de verdad en ese momento?","¿Qué prenda te hace sentir más atractivo?","¿Qué haces cuando quieres provocar a {p}?","¿A cuántas personas has besado en una misma noche?","¿Qué es lo más sexy que alguien puede hacer sin quitarse la ropa?","¿Cuál es tu momento del día favorito para la intimidad?","¿Qué recuerdo con {p} te hace sonreír cada vez que lo piensas?","¿Has tenido un beso tan bueno que no lo has olvidado? Cuenta.","¿Qué cosa pequeña hace {p} que te vuelve loco?","¿Qué prenda de {p} te vuelve loco?","¿Cuál fue el beso más memorable de tu vida?","¿En qué momento del día te sientes más sexy?","¿Cuál ha sido tu mejor ligue de una sola noche?","¿Qué es lo más atrevido que has hecho por un mensaje?","¿Qué te pone más: una mirada, una voz o un roce?","¿Qué zona de tu cuerpo te da más vergüenza que te toquen?","¿Con quién fuera de este grupo has sentido más tensión?","¿Qué olor te vuelve loco en una persona?","¿Qué es lo más picante que le has escrito a {p}?","¿Has hecho algo alguna vez para que {p} se pusiera celoso?","¿Cuál es tu zona favorita para besar a {p}?","¿Qué te parece más sexy: ir elegante o ir casual?","¿Qué es lo más raro que te ha puesto?","¿Cuántas veces te has enamorado de verdad?","¿Qué haces cuando quieres que {p} se fije en ti?","¿Qué recuerdo de una noche de fiesta con {p} es tu favorito?","¿Cuál es la excusa más tonta que has usado para quedarte a dormir en casa de alguien?","¿Besas mejor con los ojos abiertos o cerrados?","¿Cuál es el mejor consejo de ligue que has recibido?"],[
+"¿Cuál es tu fantasía más atrevida que le contarías a {p}?",
+"¿Qué es lo más atrevido que has hecho en un sitio público?",
+"¿Qué cosa nueva te gustaría probar con {p} este año?",
+"¿Qué parte del cuerpo de {p} no puedes dejar de mirar?",
+"¿Dónde ha sido el sitio más arriesgado en el que has intimado?",
+"¿Cuál es la cosa más sexy que alguien te ha susurrado al oído?",
+"Describe a {p} en tres palabras subidas de tono.",
+"¿Qué juguete o accesorio te da más curiosidad probar?",
+"¿Has tenido un sueño erótico con alguien conocido? Sin nombres si no quieres.",
+"¿Qué te daba vergüenza pedir en la cama y ahora ya no?",
+"¿Cuál ha sido tu mejor noche? Los detalles que tú quieras contar.",
+"¿Qué es lo primero que haces cuando {p} te mira de esa manera?","¿Qué forma de empezar la intimidad es la que más te gusta?","¿Qué es lo más atrevido que le has pedido a una pareja?","¿Te has arrepentido alguna vez después de intimar con alguien? ¿Por qué?","¿Qué película o serie te puso más de lo que querías admitir?","¿Cuál ha sido tu momento más incómodo en la cama? Cuenta, que nos reímos todos.","¿Qué fantasía tienes que nunca le has contado a nadie? Sin detalles si quieres.","¿Prefieres algo lento y tierno o intenso y rápido?","¿Dónde te gusta más que te toquen?","¿Qué es lo más excitante que has hecho a oscuras?","¿Qué te gustaría que {p} hiciera más a menudo?","¿Qué es lo que más te excita de {p}?","¿Qué es lo que más te gusta que te hagan en la cama?","¿Cuál es tu zona erógena menos obvia?","¿Cuál es la fantasía que más te cuesta contar?","¿Has tenido sexo con alguien por quien no sentías nada?","¿Cuándo fue la última vez que te tocaste? Sin detalles si no quieres.","¿Qué te gustaría probar que aún no te has atrevido a pedir?","¿Cuál es el mejor sitio donde has intimado con {p}?","¿Qué te pone más: dominar, dejarte llevar o turnaros?","¿Cuál ha sido tu peor experiencia en la cama y qué aprendiste?","¿Qué tienen que hacer para ponerte a cien en cinco minutos?","¿Qué frase te excita más escuchar?","¿Qué es lo más atrevido que te pondrías para {p}?","¿Cuánto tiempo has pasado sin intimidad y cómo lo llevaste?","¿Qué echas más de menos de vuestros primeros tiempos con {p}?","¿Has fantaseado con alguien de este grupo? Con un sí o un no basta.","¿Qué harías en la cama si supieras que nadie te va a juzgar?","¿Qué postura o situación no repetirías jamás?","¿Cuál es el momento más caliente que has vivido en una fiesta?","¿Qué le dirías ahora mismo a {p} si estuvierais solos?"]],
+r:[[
+"Imita a {o} durante 30 segundos.",
+"Haz tu mejor baile sensual durante 20 segundos.",
+"Deja que {o} te haga un peinado nuevo.",
+"Di un piropo cursi a cada uno de los demás.",
+"Habla con un acento raro hasta tu próximo turno.",
+"Pon tu mejor cara de seducción y no pestañees durante 10 segundos.",
+"Cuéntale a {p} un secreto que no sepa.",
+"Haz que {o} se ría en 20 segundos sin tocarle. Si no lo consigues, bebe.","Haz una declaración de amor dramática a {o}, como en una peli.","Suelta tu mejor frase de ligue y que {o} te ponga nota.","Di “te quiero” de cinco formas distintas.","Baila reguetón durante 20 segundos como si estuvieras en una discoteca.","Dedica un cumplido a cada uno mirándole a los ojos sin reírte.","Deja que {o} te haga un selfie con la cara que quiera.","Imita a un famoso ligando.","Cuenta un chiste malo sin reírte.","Desfila por la sala como un modelo.","Haz el baile de TikTok que elija {o}.","Dedica una canción cantada a {o}.","Mantén contacto visual con {o} 15 segundos sin reírte.","Dile a {o} lo que más te gusta de cómo es.","Haz una pose de portada de revista y que {o} te haga una foto.","Cuenta cómo conociste a {p} en tres frases dramáticas.","Cuéntanos tu manía más rara.","Pon tu mejor cara de “me acabo de enamorar”.","Habla en susurros hasta el próximo turno.","Haz un brindis romántico por {p}.","Choca los cinco con {o} y dile algo bonito.","Haz de presentador de un programa de citas y entrevista a {o}.","Dibuja a {p} con los ojos cerrados y enséñalo.","Suelta una frase de ligue en otro idioma.","Cuenta tu cita más desastrosa en solo diez segundos.","Di tres cosas buenas de cada uno de los presentes sin repetir.","Imita a {p} y que los demás adivinen qué cosa típica suya estás haciendo."],[
+"Dale a {p} un beso de 5 segundos.",
+"Susúrrale algo atrevido a {p} al oído. Solo {p} decide si lo cuenta.",
+"Dale a {p} un masaje de cuello de un minuto.",
+"Deja que {p} te elija una prenda que quitarte (un calcetín cuenta).",
+"Baila pegado a {p} durante 30 segundos.",
+"Come algo (fruta, chocolate…) de la forma más sensual posible mirando a {p}.",
+"Dile a {p} qué fue lo primero que pensaste al conocerle.",
+"Escribe un mensaje coqueto a {p} y léelo en voz alta.","Deja que {p} te tape los ojos y adivina qué objeto te pone en la mano.","Dale a {p} un beso en la mejilla, otro en la frente y otro en el cuello.","Siéntate en las rodillas de {p} hasta el próximo turno.","Pon una canción seductora y baila para {p} durante 30 segundos.","Con los ojos cerrados, adivina dónde te va a besar {p}.","Dale a {p} un masaje de manos de un minuto.","Haz tu mejor suspiro de película romántica y que {o} te ponga nota.","Lee en voz alta un mensaje de tu móvil que nunca contestaste.","Besa a {p} en el cuello durante 5 segundos.","Dile a {p} lo que harías si estuvierais dos minutos a solas.","Deja que {p} te susurre una orden y cúmplela si es razonable.","Siéntate de espaldas a {p} y que te dé un masaje de hombros durante un minuto.","Haz una pose sexy y que {p} te haga una foto.","Intercambia una prenda con {p}.","Acaricia el brazo de {p} despacio durante 20 segundos.","Besa la mano de {p} y sube despacio hasta el hombro.","Baila despacio para {p} sin tocarle durante 30 segundos.","Con los ojos cerrados, deja que {p} te bese donde quiera: mano, mejilla o cuello.","Ponle a {p} un apodo picante y úsalo toda la ronda.","Hazte un selfie besando a {p}.","Dale a {p} un trozo de comida o un sorbo de tu bebida con tu mano.","Cuéntale a {p} el sueño más raro que has tenido con él o ella.","Describe a {p} con los ojos cerrados, de pies a cabeza, solo lo bueno.","Besa a {p} sin usar las manos.","Tumbaos abrazados en el sofá durante un minuto.","Susúrrale a {p} una promesa para esta noche.","Deja que {p} elija el beso: mejilla, cuello o labios.","Mira fijamente a {p} sin apartar la mirada durante 20 segundos."],[
+"Besa a {p} como si estuvierais solos durante 15 segundos.",
+"Dile a {p} tres cosas que te apetece hacerle esta noche.",
+"Haz un mini striptease con una sola prenda (la chaqueta cuenta).",
+"Susúrrale a {p} lo que más te gusta de su cuerpo.",
+"Mirad a los ojos a {p} durante un minuto sin reíros. Quien se ría, beso largo.",
+"Deja que {p} te bese donde quiera: cuello, hombro o mano.",
+"Escribe un mensaje subido de tono para {p} y léelo en voz alta.",
+"Dale a {p} un beso lento en el cuello, de esos que no se olvidan.","Cuéntale a {p} al oído tu mejor recuerdo íntimo juntos.","Describe con detalle la cita perfecta con {p}, hasta el beso final.","Besa a {p} con los ojos cerrados durante 10 segundos y luego míralo sin hablar.","Quítale a {p} despacio una prenda de abrigo (chaqueta o sudadera).","Ponle a {p} tu mejor mirada de “esta noche nos vamos pronto a casa”.","Di en voz alta tres cosas de {p} que te vuelven loco.","Dale a {p} un beso de película, como el del final de una comedia romántica.","Muerde suavemente la oreja de {p}.","Besa a {p} durante 30 segundos sin parar.","Cuéntale a {p} al oído la fantasía que más te gusta.","Desabrocha despacio un botón de {p} o un cierre y vuelve a abrocharlo.","Durante 30 segundos, {p} decide dónde besarte: cuello, mano o labios.","Susúrrale a {p} qué llevas puesto debajo.","Besa a {p} en tres sitios distintos que no sean los labios.","Cuéntale a {p} en voz alta tu momento favorito juntos en la intimidad.","Deja que {p} te quite un accesorio y lo guarde hasta el final de la noche.","Besa a {p} como si fuera la primera vez.","Dale a {p} un masaje de espalda por encima de la ropa durante dos minutos.","Bailad muy pegados una canción lenta.","Dile a {p} qué fue lo que más te volvió loco de la última vez que estuvisteis juntos.","Sin hablar, usa solo la mirada y un gesto para decir a {p} “quiero besarte”.","Hazle a {p} una propuesta para esta noche. Solo {p} decide si responde en voz alta.","Besa el cuello y la oreja de {p} durante 10 segundos.","Siéntate frente a {p} y recorre su cara con un dedo.","Cuéntale a {p} un deseo que nunca le has dicho.","Quítate una prenda que tú elijas y mira a {p} a los ojos.","Dile a {p} la primera cosa que quieres hacerle cuando lleguéis a casa.","Dile a {p} tres cosas que te gustan de su cuerpo con voz sensual."]],
+n:[[
+"Yo nunca he mandado un mensaje a la persona equivocada.",
+"Yo nunca he fingido que me gustaba alguien que no.",
+"Yo nunca he stalkeado el Instagram de un ex.",
+"Yo nunca he llorado viendo una peli romántica.",
+"Yo nunca he dejado a alguien en visto a propósito.",
+"Yo nunca he ligado por Tinder o por Instagram.",
+"Yo nunca he tenido un crush con un profesor o profesora.",
+"Yo nunca he besado a alguien en la primera cita.",
+"Yo nunca he mentido sobre mi edad para ligar.",
+"Yo nunca he hecho una locura para llamar la atención de alguien.","Yo nunca he tenido un crush con alguien que ya tenía pareja.","Yo nunca he cambiado de planes por quedar con alguien que me gustaba.","Yo nunca he escrito un mensaje borracho a un ex.","Yo nunca he fingido una llamada para escapar de una cita.","Yo nunca he tenido una cita a ciegas.","Yo nunca me he declarado a alguien y me ha dicho que no.","Yo nunca he mirado el móvil de mi pareja.","Yo nunca me he besado delante de gente conocida y me ha dado corte.","Yo nunca he tenido un crush con un famoso del que me avergüence.","Yo nunca he mentido en mi perfil de una app de citas.","Yo nunca he leído el chat de alguien sin permiso.","Yo nunca he roto con alguien por mensaje.","Yo nunca he llorado por un ex.","Yo nunca he regalado algo para conquistar a alguien.","Yo nunca he escrito un poema o una carta de amor.","Yo nunca he fingido que no leí un mensaje.","Yo nunca me he colgado de alguien que casi no conocía.","Yo nunca he cancelado un plan por un ligue.","Yo nunca he sentido celos sin motivo.","Yo nunca he usado una excusa tonta para ver a alguien que me gustaba.","Yo nunca me he declarado borracho.","Yo nunca he dado un beso por una apuesta o un juego.","Yo nunca he cambiado mi forma de vestir para gustar a alguien.","Yo nunca he ido a una cita sin saber nada de la otra persona.","Yo nunca me he liado con alguien en una boda.","Yo nunca he pedido a alguien que borre una foto mía.","Yo nunca he guardado a un ex con un nombre falso en el móvil.","Yo nunca he tenido un amor platónico durante más de un año."],[
+"Yo nunca he mandado una foto atrevida.",
+"Yo nunca me he liado con alguien la misma noche que lo conocí.",
+"Yo nunca he tenido una aventura de verano.",
+"Yo nunca he tenido sexting con alguien.",
+"Yo nunca me he besado con alguien en el baño de una discoteca.",
+"Yo nunca he soñado con alguien de este grupo.",
+"Yo nunca he tenido un rollo de una noche.",
+"Yo nunca me he enrollado con el ex de un amigo o amiga.",
+"Yo nunca me he enamorado de alguien que no me convenía.",
+"Yo nunca he fingido estar dormido para evitar algo íntimo.","Yo nunca me he enrollado con alguien de mi trabajo o de mi clase.","Yo nunca he mandado un audio subido de tono.","Yo nunca me he liado con dos personas distintas en la misma semana.","Yo nunca he dormido con alguien en la primera cita.","Yo nunca he hecho un striptease para alguien.","Yo nunca he tenido un “amigo con derechos”.","Yo nunca he salido sin ropa interior a propósito.","Yo nunca me he hecho un chupetón o un mordisco que luego tuve que tapar.","Yo nunca me he vestido de forma provocativa solo para gustarle a alguien concreto.","Yo nunca he sentido tensión sexual con un amigo o una amiga.","Yo nunca he visto una peli erótica con alguien.","Yo nunca me he besado con alguien que no era mi tipo habitual.","Yo nunca he mandado una foto en ropa interior.","Yo nunca me he enrollado con alguien y luego he hecho como si no pasara nada.","Yo nunca me he enrollado con alguien en una piscina o en el mar.","Yo nunca he tenido un ex con derecho a roce.","Yo nunca he mandado un mensaje de madrugada pidiendo compañía.","Yo nunca he dormido en casa de alguien sin planearlo.","Yo nunca he tenido una cita que acabó en mucho más que una cita.","Yo nunca me he rozado con alguien a propósito en una fiesta.","Yo nunca he sentido mariposas por otra persona estando en una relación.","Yo nunca me he besado con alguien delante de mucha gente.","Yo nunca he dado un beso con lengua a alguien que acababa de conocer.","Yo nunca he recibido una foto atrevida.","Yo nunca he mandado un “qué guapo estás” con segundas intenciones.","Yo nunca he bailado muy pegado con un desconocido.","Yo nunca he dado o recibido un masaje que acabó en otra cosa.","Yo nunca me he quedado a ver una peli y no hemos visto la peli.","Yo nunca he soñado algo subido de tono con un ex.","Yo nunca me he dejado tocar por alguien que acababa de conocer en una discoteca.","Yo nunca he tenido un lío con alguien diez años mayor.","Yo nunca me he colado en una piscina o en una casa ajena con alguien.","Yo nunca he sentido curiosidad por probar algo nuevo con otra persona."],[
+"Yo nunca he intimado en un sitio público.",
+"Yo nunca he usado un juguete erótico.",
+"Yo nunca he grabado un vídeo íntimo.",
+"Yo nunca me he quedado a medias porque nos han interrumpido.",
+"Yo nunca he fantaseado con otra persona estando con mi pareja.",
+"Yo nunca he tenido sexo con alguien que acababa de conocer.",
+"Yo nunca he mandado un nude por error.",
+"Yo nunca he pedido en la cama algo que me daba vergüenza.",
+"Yo nunca he hecho un trío.",
+"Yo nunca he tenido un sueño erótico con alguien que conozco.","Yo nunca he tenido sexo en la playa.","Yo nunca he tenido sexo en un coche.","Yo nunca he tenido sexo en casa de mis padres o de los padres de otra persona.","Yo nunca he tenido sexo en el baño de una fiesta o una discoteca.","Yo nunca me he despertado con alguien y no recordaba su nombre.","Yo nunca he tenido sexo con alguien de mi grupo de amigos.","Yo nunca he tenido sexo en un sitio de trabajo, de clase o una biblioteca.","Yo nunca he tenido sexo con un ex “por última vez”.","Yo nunca he tenido sexo con alguien con quien no debía.","Yo nunca he usado esposas, cuerdas o una venda en los ojos.","Yo nunca he visto porno acompañado.","Yo nunca he fingido un orgasmo.","Yo nunca he tenido sexo oral en un sitio donde nos podían ver.","Yo nunca me he tocado pensando en alguien con quien no debía.","Yo nunca he hecho una videollamada subida de tono.","Yo nunca he tenido sexo en la casa de unos amigos durante una fiesta.","Yo nunca he probado un juego de roles en la cama.","Yo nunca he tenido sexo más de tres veces en un mismo día.","Yo nunca he comprado lencería solo para sorprender a alguien.","Yo nunca he hablado abiertamente de mis fantasías con mi pareja.","Yo nunca he montado un ambiente con velas o música para una noche especial.","Yo nunca he sentido atracción por alguien de este grupo que no es mi pareja.","Yo nunca he tenido sexo en la ducha o en la bañera.","Yo nunca he tenido sexo en la cocina.","Yo nunca he dejado las cortinas abiertas a propósito.","Yo nunca he llegado tarde al trabajo por quedarme en la cama con alguien.","Yo nunca he tenido un orgasmo en un sitio público.","Yo nunca he tenido sexo en una azotea o en un balcón.","Yo nunca he mandado un mensaje sexual a la persona equivocada.","Yo nunca he fingido tener ganas para evitar una discusión.","Yo nunca he pedido que apagaran la luz por vergüenza.","Yo nunca he tenido sexo oral en un coche.","Yo nunca he tenido sexo con otras personas en la casa.","Yo nunca he usado un juguete con mi pareja.","Yo nunca he leído o visto algo erótico para inspirarme.","Yo nunca he tenido sexo por la mañana y por la noche el mismo día.","Yo nunca he tenido sexo sin quitarme toda la ropa por las prisas.","Yo nunca he tenido sexo a oscuras en un sitio desconocido.","Yo nunca he durado menos de lo que quería y me ha dado vergüenza.","Yo nunca he hecho sexting con alguien que no era mi pareja.","Yo nunca he usado comida o hielo en la cama.","Yo nunca he tenido sexo en un hotel.","Yo nunca he tenido sexo después de una discusión.","Yo nunca he dicho un nombre equivocado en un momento íntimo.","Yo nunca he tenido sexo en una tienda de campaña.","Yo nunca he sentido deseo por la pareja de un amigo."]]};
+var NAMES={v:"Verdad",r:"Reto",n:"Yo nunca"};
+var HINT={v:"Responde con sinceridad o pasa y saca otra.",r:"Si no te apetece, pasa y saca otro reto.",n:"Quien lo haya hecho bebe un trago o cuenta la historia."};
+var app=document.getElementById("app");
+var P=[],turn=0,levels=[true,true,true],seen={},cur=null,last=null;
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function chips(){return '<div class="chips" role="group" aria-label="Nivel">'+LV.map(function(l,i){return '<button type="button" class="chip" data-lv="'+i+'" aria-pressed="'+levels[i]+'">'+l+'</button>'}).join("")+'</div>'}
+
+function setup(){
+  app.innerHTML='<h1>Sin filtro</h1><p class="sub">Verdad, reto y yo nunca para dos parejas. Cualquiera puede pasar cuando quiera.</p>'+
+  '<fieldset><legend>Pareja 1</legend><input id="a0" maxlength="14" placeholder="Nombre" autocomplete="off"><input id="a1" maxlength="14" placeholder="Nombre" autocomplete="off"></fieldset>'+
+  '<fieldset><legend>Pareja 2</legend><input id="b0" maxlength="14" placeholder="Nombre" autocomplete="off"><input id="b1" maxlength="14" placeholder="Nombre" autocomplete="off"></fieldset>'+
+  '<p class="sub" style="margin-bottom:.5rem">Niveles que entran en juego</p>'+chips()+
+  '<button type="button" class="go" id="start">Empezar a jugar</button>'+
+  '<p class="note">Solo para mayores de edad y con buen rollo. Un “paso” nunca se discute.</p>';
+}
+
+function game(){
+  var p=P[turn];
+  app.innerHTML='<div class="who"><span>Te toca a</span><strong>'+esc(p.n)+'</strong></div>'+
+  '<section class="card idle" id="card" aria-live="polite"><p>Elige qué te toca: verdad, reto o yo nunca.</p></section>'+
+  '<div class="picks"><button type="button" class="pick" data-t="vn">Verdad o yo nunca</button><button type="button" class="pick" data-t="r">Reto</button></div>'+
+  '<div class="row"><button type="button" class="sec" id="again" disabled>Pasar y sacar otra</button><button type="button" class="sec" id="next">Siguiente turno</button></div><p class="note"><button type="button" class="link" id="reset">Cambiar jugadores o niveles</button></p>';
+  cur=null;
+}
+
+function partner(i){for(var j=0;j<P.length;j++){if(j!==i&&P[j].c===P[i].c)return P[j]}return P[i]}
+function fill(t){
+  var me=P[turn],pr=partner(turn),others=P.filter(function(x){return x!==me});
+  var o=others[Math.floor(Math.random()*others.length)];
+  return t.replace(/\{p\}/g,pr.n).replace(/\{o\}/g,o.n);
+}
+function draw(pick){
+  var t=pick==="vn"?(Math.random()<.5?"v":"n"):pick;
+  var pool=[];
+  for(var l=0;l<3;l++){if(levels[l]){D[t][l].forEach(function(q){pool.push(q)})}}
+  seen[t]=seen[t]||{};
+  var fresh=pool.filter(function(q){return !seen[t][q]});
+  if(!fresh.length){seen[t]={};fresh=pool}
+  var q=fresh[Math.floor(Math.random()*fresh.length)];
+  seen[t][q]=1;
+  var c=document.getElementById("card");
+  c.className="card on";c.style.setProperty("--tc","var(--"+t+")");
+  void c.offsetWidth;
+  c.innerHTML='<p class="kind">'+NAMES[t]+' · '+esc(P[turn].n)+'</p><p class="txt">'+esc(fill(q))+'</p><p class="hint">'+HINT[t]+'</p>';
+  last=pick;document.getElementById("again").disabled=false;
+}
+
+app.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.lv!==undefined){
+    var i=+b.dataset.lv,n=levels.filter(Boolean).length;
+    if(levels[i]&&n===1)return;
+    levels[i]=!levels[i];b.setAttribute("aria-pressed",levels[i]);return;
+  }
+  if(b.id==="start"){
+    var ids=["a0","b0","a1","b1"],cs=[0,1,0,1];
+    P=ids.map(function(id,k){var v=document.getElementById(id).value.trim();return {n:v||"Jugador "+(k+1),c:cs[k]}});
+    turn=0;seen={};game();return;
+  }
+  if(b.id==="reset"){setup();return}
+  if(b.id==="next"){turn=(turn+1)%P.length;game();return}
+  if(b.id==="again"){if(last)draw(last);return}
+  if(b.dataset.t){draw(b.dataset.t)}
+});
+setup();
+</script>
+</body>
+</html>
