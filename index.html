@@ -31,6 +31,28 @@ button:focus-visible{outline:3px solid var(--v);outline-offset:2px}
 .who{background:var(--ink);color:var(--bg);border-radius:1.4rem;padding:1rem 1.2rem 1.1rem;margin-bottom:1rem;text-align:center}
 .who span{display:block;font-size:1rem;opacity:.75}
 .who strong{display:block;font-size:clamp(2rem,10vw,3rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.choice{display:grid;gap:.8rem;margin-bottom:1.2rem}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:1.2rem;padding:1.1rem 1.2rem}
+.opt b{display:block;font-size:1.3rem;font-weight:800}
+.opt span{color:var(--mut);font-size:.92rem}
+.opt:active{border-color:var(--v)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin:1.5rem 0 .5rem}
+.st{width:3.6rem;height:3.6rem;border-radius:50%;border:1.5px solid var(--ink);background:transparent;font-size:2rem;line-height:1}
+.num{font-size:4.5rem;font-weight:800;min-width:5rem;text-align:center;line-height:1}
+.hero{position:relative;isolation:isolate;min-height:calc(100vh - 3rem);display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;z-index:-1;top:-5%;left:-25%;right:-25%;height:65%;background:radial-gradient(closest-side,var(--v),transparent);opacity:.22}
+.age{align-self:center;border:1.5px solid var(--ink);border-radius:2rem;padding:.25rem .85rem;font-size:.8rem;font-weight:700;margin-bottom:1.1rem}
+.logo{font-size:clamp(3.6rem,19vw,5.4rem);line-height:.95;margin:0 0 1rem}
+.logo em{font-style:normal;background:linear-gradient(100deg,var(--v),var(--r));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.tag{color:var(--mut);font-size:1.1rem;max-width:22rem;margin:0 auto}
+.fan{position:relative;height:13.5rem;margin:1.8rem 0 1.6rem}
+.fc{position:absolute;left:50%;top:.6rem;width:8.4rem;height:11.5rem;margin-left:-4.2rem;border-radius:1.2rem;padding:.9rem 1rem;color:var(--on);font-weight:800;font-size:1.25rem;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;box-shadow:0 12px 28px rgba(0,0,0,.28);transform-origin:50% 150%;animation:pop .6s ease-out both}
+.fc i{font-style:normal;font-size:3.2rem;line-height:1;opacity:.9}
+.c1{background:var(--v);transform:rotate(-17deg)}
+.c2{background:var(--r);z-index:1;animation-delay:.12s}
+.c3{background:var(--n);transform:rotate(17deg);animation-delay:.24s}
+@keyframes pop{from{opacity:0;translate:0 1.6rem}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.fc{animation:none}}
 .link{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:.9rem;padding:.3rem}
 .card{border-radius:1.6rem;padding:1.5rem 1.4rem;min-height:19rem;display:flex;flex-direction:column;justify-content:space-between;background:var(--card);border:1.5px dashed var(--line);margin-bottom:1rem}
 .card.on{border:0;background:var(--tc);color:var(--on);animation:flip .28s ease-out}
@@ -151,17 +173,48 @@ var NAMES={v:"Verdad",r:"Reto",n:"Yo nunca"};
 var HINT={v:"Responde con sinceridad o pasa y saca otra.",r:"Si no te apetece, pasa y saca otro reto.",n:"Quien lo haya hecho bebe un trago o cuenta la historia."};
 var app=document.getElementById("app");
 var P=[],turn=0,levels=[true,true,true],seen={},cur=null,last=null;
+var S={mode:null,count:2,names:[]};
+var EX=/con \{p\}|vuestr|juntos|estuvisteis|llegu[eé]is|conociste a \{p\}|a solas|esta noche|primera vez|solos/;
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function chips(){return '<div class="chips" role="group" aria-label="Nivel">'+LV.map(function(l,i){return '<button type="button" class="chip" data-lv="'+i+'" aria-pressed="'+levels[i]+'">'+l+'</button>'}).join("")+'</div>'}
 
+function intro(){
+  app.innerHTML='<div class="hero"><span class="age">+18 · Solo para adultos</span>'+
+  '<h1 class="logo">Sin <em>filtro</em></h1>'+
+  '<p class="tag">Verdad, reto y yo nunca para noches en las que nadie se corta.</p>'+
+  '<div class="fan" aria-hidden="true"><div class="fc c1"><i>?</i>Verdad</div><div class="fc c3"><i>…</i>Yo nunca</div><div class="fc c2"><i>!</i>Reto</div></div>'+
+  '<button type="button" class="go" id="play">Jugar</button>'+
+  '<p class="note">Más de 360 cartas · 3 niveles de picante · Todo se puede pasar</p></div>';
+}
 function setup(){
-  app.innerHTML='<h1>Sin filtro</h1><p class="sub">Verdad, reto y yo nunca para dos parejas. Cualquiera puede pasar cuando quiera.</p>'+
-  '<fieldset><legend>Pareja 1</legend><input id="a0" maxlength="14" placeholder="Nombre" autocomplete="off"><input id="a1" maxlength="14" placeholder="Nombre" autocomplete="off"></fieldset>'+
-  '<fieldset><legend>Pareja 2</legend><input id="b0" maxlength="14" placeholder="Nombre" autocomplete="off"><input id="b1" maxlength="14" placeholder="Nombre" autocomplete="off"></fieldset>'+
-  '<p class="sub" style="margin-bottom:.5rem">Niveles que entran en juego</p>'+chips()+
-  '<button type="button" class="go" id="start">Empezar a jugar</button>'+
+  app.innerHTML='<h1>Sin filtro</h1><p class="sub">Verdad, reto y yo nunca. ¿Cómo vais a jugar?</p>'+
+  '<div class="choice"><button type="button" class="opt" data-mode="p"><b>Por parejas</b><span>Los retos y preguntas van con tu pareja</span></button>'+
+  '<button type="button" class="opt" data-mode="i"><b>Individual</b><span>Cada persona juega por su cuenta</span></button></div>'+
   '<p class="note">Solo para mayores de edad y con buen rollo. Un “paso” nunca se discute.</p>';
+}
+function countStep(){
+  var p=S.mode==="p";
+  app.innerHTML='<h1>Sin filtro</h1><p class="sub">'+(p?"¿Cuántas parejas sois?":"¿Cuántas personas sois?")+'</p>'+
+  '<div class="stepper"><button type="button" class="st" id="dec" aria-label="Menos">−</button><div class="num" aria-live="polite">'+S.count+'</div><button type="button" class="st" id="inc" aria-label="Más">+</button></div>'+
+  '<p class="sub" style="text-align:center;margin-bottom:1.5rem">'+(p?S.count*2:S.count)+' jugadores</p>'+
+  '<button type="button" class="go" id="tonames">Continuar</button><p class="note"><button type="button" class="link" id="back1">Volver</button></p>';
+}
+function namesStep(){
+  var p=S.mode==="p",n=p?S.count*2:S.count,h="";
+  function inp(i,ph){return '<input data-i="'+i+'" maxlength="14" placeholder="'+ph+'" autocomplete="off" value="'+esc(S.names[i]||"")+'">'}
+  if(p){for(var c=0;c<S.count;c++){h+='<fieldset><legend>Pareja '+(c+1)+'</legend>'+inp(c*2,"Nombre")+inp(c*2+1,"Nombre")+'</fieldset>'}}
+  else{h+='<fieldset><legend>Jugadores</legend>';for(var i=0;i<n;i++){h+=inp(i,"Jugador "+(i+1))}h+='</fieldset>'}
+  app.innerHTML='<h1>Sin filtro</h1><p class="sub">'+(p?"Escribid los nombres de cada pareja.":"Escribid los nombres de los jugadores.")+'</p>'+h+
+  '<p class="sub" style="margin-bottom:.5rem">Niveles que entran en juego</p>'+chips()+
+  '<button type="button" class="go" id="start">Empezar a jugar</button><p class="note"><button type="button" class="link" id="back2">Volver</button></p>'+
+  (p?'':'<p class="note">En modo individual, lo que va con “pareja” se hace con otro jugador al azar. Cualquiera puede pasar.</p>');
+}
+function buildP(){
+  var nm=function(i){return (S.names[i]||"").trim()||"Jugador "+(i+1)};
+  P=[];
+  if(S.mode==="p"){for(var k=0;k<2;k++){for(var c=0;c<S.count;c++){P.push({n:nm(c*2+k),c:c})}}}
+  else{for(var j=0;j<S.count;j++){P.push({n:nm(j),c:j})}}
 }
 
 function game(){
@@ -173,7 +226,7 @@ function game(){
   cur=null;
 }
 
-function partner(i){for(var j=0;j<P.length;j++){if(j!==i&&P[j].c===P[i].c)return P[j]}return P[i]}
+function partner(i){if(S.mode==="p"){for(var j=0;j<P.length;j++){if(j!==i&&P[j].c===P[i].c)return P[j]}return P[i]}var o=P.filter(function(x,j){return j!==i});return o[Math.floor(Math.random()*o.length)]}
 function fill(t){
   var me=P[turn],pr=partner(turn),others=P.filter(function(x){return x!==me});
   var o=others[Math.floor(Math.random()*others.length)];
@@ -183,6 +236,7 @@ function draw(pick){
   var t=pick==="vn"?(Math.random()<.5?"v":"n"):pick;
   var pool=[];
   for(var l=0;l<3;l++){if(levels[l]){D[t][l].forEach(function(q){pool.push(q)})}}
+  if(S.mode==="i"){var f=pool.filter(function(q){return !EX.test(q)});if(f.length)pool=f}
   seen[t]=seen[t]||{};
   var fresh=pool.filter(function(q){return !seen[t][q]});
   if(!fresh.length){seen[t]={};fresh=pool}
@@ -202,17 +256,20 @@ app.addEventListener("click",function(e){
     if(levels[i]&&n===1)return;
     levels[i]=!levels[i];b.setAttribute("aria-pressed",levels[i]);return;
   }
-  if(b.id==="start"){
-    var ids=["a0","b0","a1","b1"],cs=[0,1,0,1];
-    P=ids.map(function(id,k){var v=document.getElementById(id).value.trim();return {n:v||"Jugador "+(k+1),c:cs[k]}});
-    turn=0;seen={};game();return;
-  }
+  if(b.id==="play"){setup();return}
+  if(b.dataset.mode){S.mode=b.dataset.mode;S.count=S.mode==="p"?2:4;S.names=[];countStep();return}
+  if(b.id==="dec"||b.id==="inc"){var d=b.id==="inc"?1:-1,mn=S.mode==="p"?1:2,mx=S.mode==="p"?6:12;S.count=Math.max(mn,Math.min(mx,S.count+d));countStep();return}
+  if(b.id==="tonames"){namesStep();return}
+  if(b.id==="back1"){setup();return}
+  if(b.id==="back2"){countStep();return}
+  if(b.id==="start"){buildP();turn=0;seen={};game();return}
   if(b.id==="reset"){setup();return}
   if(b.id==="next"){turn=(turn+1)%P.length;game();return}
   if(b.id==="again"){if(last)draw(last);return}
   if(b.dataset.t){draw(b.dataset.t)}
 });
-setup();
+app.addEventListener("input",function(e){var i=e.target.dataset.i;if(i!==undefined)S.names[+i]=e.target.value});
+intro();
 </script>
 </body>
 </html>
